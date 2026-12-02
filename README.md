@@ -78,3 +78,55 @@ python -m unittest discover -s tests -t .
 - Gebruik nooit gekochte views of bots: je wordt uitgesloten.
 - Een campagne waarvoor je zelf moet betalen is oplichting.
 - Clipping-inkomsten zijn belastbaar. Dit is geen belastingadvies.
+
+---
+
+# VoetbalBot – onderzoek naar voetbalwedstrijden en odds
+
+VoetbalBot onderzoekt wedstrijden voor je en zoekt naar **value**: weddenschappen
+waarbij de odds hoger zijn dan de kans eigenlijk rechtvaardigt.
+
+## Wat de bot doet
+1. **Data**: downloadt automatisch uitslagen, schoten, xG en odds van ruim 10
+   bookmakers via [football-data.co.uk](https://www.football-data.co.uk)
+   (Eredivisie, Premier League, Bundesliga, La Liga, Serie A en meer).
+2. **Model**: een Dixon-Coles-model (Poisson) schat aanvals- en verdedigingssterkte
+   per ploeg, met thuisvoordeel, zwaarder gewicht voor recente duels, xG en een
+   zwakkere startwaarde voor promovendi.
+3. **Kansen**: 1/X/2, over/under 1.5/2.5/3.5, beide teams scoren, de meest
+   waarschijnlijke uitslagen en de *faire odds*.
+4. **Markt**: haalt de marge uit de odds (Pinnacle of het gemiddelde), combineert
+   die met het model en vergelijkt het resultaat met de **beste beschikbare odds**.
+5. **Inzet**: kwart-Kelly, begrensd op maximaal 2% van je bankroll.
+6. **Vorm en onderlinge duels**: laatste 5 wedstrijden (met xG) en de onderlinge historie.
+7. **AI-onderzoek** (optioneel): Claude zoekt op het web naar blessures,
+   schorsingen, opstellingen en motivatie, en stelt de kansen bij.
+8. **Backtest**: test eerlijk hoe het model het in het verleden had gedaan.
+
+## Gebruiken
+```bash
+python -m voetbalbot competities                     # alle competitiecodes
+python -m voetbalbot programma -c N1 --dagen 7       # komende wedstrijden + odds
+python -m voetbalbot analyse Feyenoord Ajax          # volledige analyse van één wedstrijd
+python -m voetbalbot value --dagen 3 --bankroll 100  # value bets in alle competities
+python -m voetbalbot ranglijst -c E0                 # sterkte van alle ploegen
+python -m voetbalbot backtest -c N1                  # hoe goed werkte het model?
+
+# met AI-nieuwsonderzoek (vereist: pip install -r requirements.txt en ANTHROPIC_API_KEY)
+python -m voetbalbot onderzoek Liverpool Sunderland --bankroll 100
+```
+Handige opties: `--model-gewicht 0.25` (aandeel model t.o.v. de markt),
+`--min-edge 0.05` (alleen grotere edges tonen) en `--vernieuw` (data opnieuw downloaden).
+
+## Eerlijk over de resultaten
+In de backtests (2025–2026) voorspelt de bookmakersmarkt **beter** dan het model
+(lagere log-loss), en de value bets waren gemiddeld niet winstgevend tegen
+gemiddelde odds. Dat is normaal: bookmakers zijn erg goed. Gebruik de bot daarom vooral om:
+- snel de **faire kans** van een wedstrijd te kennen;
+- **odds te vergelijken** (de hoogste odds kiezen scheelt op de lange termijn veel);
+- **nieuws** te vinden dat de odds nog niet hebben verwerkt (de `onderzoek`-optie);
+- **gedisciplineerd** te blijven met kleine, vaste inzetten.
+
+Geen enkele bot kan uitslagen zeker voorspellen. Wedden kan verslavend zijn:
+speel alleen met geld dat je kunt missen, en alleen bij een legale aanbieder met een
+Nederlandse vergunning. Hulp nodig? Loket Kansspel: 0800-0200 / loketkansspel.nl.
